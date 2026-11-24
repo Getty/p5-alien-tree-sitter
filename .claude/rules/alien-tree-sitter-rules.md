@@ -47,4 +47,4 @@ and `Changes` bullets are not.
 House Perl style: `getty-perl-core`; Alien::Build mechanics: `perl-alien`; the XS/link side:
 `perl-xs`; the release flow: `getty-perl-release-author-getty` and `perl-release-dist-ini`;
 this distribution's own facts: `alien-tree-sitter-core` — all force-loaded via
-`briefing.skills`.
+`skills:`.
