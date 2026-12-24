@@ -1,6 +1,8 @@
 use alienfile;
+use Config;
 use Path::Tiny qw( path );
 use Alien::Build::Util qw( _mirror );
+use Alien::Build::Plugin::PkgConfig::Negotiate;
 
 # Prefer a system libtree-sitter if pkg-config can find one in the 0.20.x
 # series. Falls back to building from the vendored tree-sitter v0.20.8
@@ -11,12 +13,72 @@ use Alien::Build::Util qw( _mirror );
 # that upstream grammar parser.c files #include). From 0.21.0 on parser.h
 # lives in lib/src/ and is not installed, so a system libtree-sitter of
 # 0.21 or newer cannot serve grammars that target 0.20.x. The probe
-# therefore accepts 0.20.0 through 0.20.99 and nothing newer.
+# therefore accepts 0.20.0 through 0.20.99 and nothing newer, and only when
+# a program including tree_sitter/parser.h compiles against it.
 
 plugin 'PkgConfig' => (
   pkg_name        => 'tree-sitter',
   minimum_version => '0.20',
   max_version     => '0.20.99',
+);
+
+configure {
+  requires 'ExtUtils::CBuilder';
+};
+
+# The compiler flags pkg-config reports for the system tree-sitter, asked
+# through the same implementation the PkgConfig plugin uses.
+my $system_cflags = sub {
+  my ($build) = @_;
+  my $plugin = Alien::Build::Plugin::PkgConfig::Negotiate->pick;
+  if ($plugin eq 'PkgConfig::LibPkgConf') {
+    require PkgConfig::LibPkgConf::Client;
+    return PkgConfig::LibPkgConf::Client->new->find('tree-sitter')->cflags;
+  }
+  if ($plugin eq 'PkgConfig::PP') {
+    require PkgConfig;
+    return scalar PkgConfig->find('tree-sitter')->get_cflags;
+  }
+  my $pkg_config = $build->meta->prop->{env}->{PKG_CONFIG};
+  my $cflags     = qx{$pkg_config --cflags tree-sitter};
+  die "$pkg_config --cflags tree-sitter failed" if $?;
+  chomp $cflags;
+  return $cflags;
+};
+
+# A version in the window is not enough: grammars need tree_sitter/parser.h.
+# Dying here makes the probe fall back to the share build.
+meta->around_hook(
+  probe => sub {
+    my ($orig, $build, @args) = @_;
+    my $type = $orig->($build, @args);
+    # A failed pkg-config command leaves its error in $@ and still returns
+    # here; pass it on untouched.
+    return $type if $@ || $type ne 'system';
+
+    # Alien::Build reads $@ after this hook to tell whether it failed, and the
+    # work below evals (and may leave $@ set) although it succeeds.
+    my $error;
+    {
+      local $@;
+      eval {
+        require ExtUtils::CBuilder;
+        # Its own directory, removed again: Alien::Build keeps a probe
+        # directory that is not empty.
+        my $dir    = Path::Tiny->tempdir;
+        my $source = $dir->child('parser-h-probe.c');
+        $source->spew("#include <tree_sitter/parser.h>\n");
+        ExtUtils::CBuilder->new( quiet => 1 )->compile(
+          source               => "$source",
+          object_file          => $dir->child('parser-h-probe' . $Config{obj_ext})->stringify,
+          extra_compiler_flags => $system_cflags->($build),
+        );
+        1;
+      } or $error = $@;
+    }
+    die $error if $error;
+    return $type;
+  }
 );
 
 share {
@@ -66,20 +128,20 @@ share {
   );
 
   # The tree-sitter library is built from a single translation unit:
-  # share/tree-sitter/src/lib.c, which #include-s every other .c in src/.
+  # src/lib.c of the tarball, which #include-s every other .c in src/.
   # We compile it directly into a static archive libtree-sitter.a so it
   # can be linked straight into Text::Treesitter's XS .so. Grammar .so
   # files (e.g. tree-sitter-bash.so) dlopen these symbols at runtime
   # from the already-loaded Text::Treesitter .so.
   build [
-    'cc -O2 -fPIC -std=c99 '
+    "$Config{cc} -O2 -fPIC -std=c99 "
       . '-I%{.install.extract}/include '
       . '-I%{.install.extract}/src '
       . '-c %{.install.extract}/src/lib.c '
       . '-o libtree-sitter.o',
 
-    'mkdir -p lib',
-    'ar rcs lib/libtree-sitter.a libtree-sitter.o',
+    sub { path('lib')->mkpath },
+    "$Config{ar} rcs lib/libtree-sitter.a libtree-sitter.o",
 
     # Like upstream's `make install`, ship a tree-sitter.pc with the vendored
     # version and the final install prefix (runtime_prop; the install_prop
@@ -109,16 +171,4 @@ Cflags: -I\${includedir}
 PC
     },
   ];
-
-  gather [
-    [ '%{.install.extract}/include' => '$(INSTALL_PREFIX)/include' ],
-    [ '%{.install.extract}/src'     => '$(INSTALL_PREFIX)/src'     ],
-    [ 'lib'                         => '$(INSTALL_PREFIX)/lib'     ],
-  ];
-
-  # After the build, advertise include + lib paths to consumers via the
-  # standard Alien::Base props.
-  meta->prop->{cflags}  = '-I%{.install.extract}/include';
-  meta->prop->{libs}    = '-L%{.install.stage}/lib -ltree-sitter';
-  meta->prop->{version} = '0.20.8';
 };

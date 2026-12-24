@@ -37,6 +37,9 @@ downstream grammar build ends up compiling.
 `plugin 'PkgConfig' => (pkg_name => 'tree-sitter', minimum_version => '0.20', max_version => '0.20.99')`
 runs the probe: if the host has a `pkg-config`-visible
 `libtree-sitter` of the 0.20.x series, the system path uses it and `share {}` is skipped.
+An `around_hook` on `probe` then compiles `#include <tree_sitter/parser.h>` with the
+pkg-config cflags; a library without that header fails the probe too. Keep `$@` clean
+there, since Alien::Build reads it after the hook to decide whether the probe failed.
 Otherwise the probe fails and `share {}` builds from the bundled tarball. No network is
 ever needed — the source is vendored, fetched via `Fetch::Local`.
 
@@ -56,7 +59,7 @@ ever needed — the source is vendored, fetched via `Fetch::Local`.
 
 ## The build is one translation unit
 
-`share/.../src/lib.c` `#include`-s every other `.c` in `src/`, so the build is a single
+The tarball's `tree-sitter/src/lib.c` `#include`-s every other `.c` in `src/`, so the build is a single
 `cc` of `lib.c` into `libtree-sitter.o`, then `ar rcs lib/libtree-sitter.a`. Flags are
 `-O2 -fPIC -std=c99`. `-fPIC` is load-bearing: the archive gets linked straight into
 `Text::Treesitter`'s XS `.so`, and grammar `.so` files dlopen those symbols from the

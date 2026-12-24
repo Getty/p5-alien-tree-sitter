@@ -25,8 +25,8 @@ and its grammar plugins
 [`Text::Treesitter::Perl`](https://metacpan.org/pod/Text::Treesitter::Perl),
 ...) can compile grammars against a known ABI.
 
-It first checks whether a system `libtree-sitter` is available via
-`pkg-config`. If not, it builds tree-sitter from a bundled source tarball
+It first checks whether a system `libtree-sitter` of the 0.20.x series, with
+its header `tree_sitter/parser.h`, is available via `pkg-config`. If not, it builds tree-sitter from a bundled source tarball
 (`share/tree-sitter-0.20.8.tar.gz`). No network access is required during
 install.
 
@@ -47,9 +47,9 @@ of what the host distro provides.
 cpanm Alien::Tree::Sitter
 ```
 
-Requires a C compiler. If `pkg-config tree-sitter` is not found (or
-returns < 0.20), the module builds from the bundled tarball using the
-single-translation-unit `src/lib.c`.
+Requires a C compiler. Unless `pkg-config tree-sitter` reports a 0.20.x
+library that ships `tree_sitter/parser.h`, the module builds from the bundled
+tarball using the single-translation-unit `src/lib.c`.
 
 ### Build dependencies (share install)
 

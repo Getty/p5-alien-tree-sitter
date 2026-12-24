@@ -28,11 +28,15 @@ need to compile or link against it. The most common consumer is
 L<Text::Treesitter> and its language-grammar plugins
 (L<Text::Treesitter::Bash>, L<Text::Treesitter::Perl>, ...).
 
-The vendored source is kept under F<share/tree-sitter/> and contains the
-same files upstream ships in its F<lib/> directory: F<src/lib.c>,
-F<src/parser.c>, F<include/tree_sitter/api.h>,
-F<include/tree_sitter/parser.h>. The header C<tree_sitter/parser.h> is the
-canonical entry point that grammar F<parser.c> files include.
+The vendored source is F<share/tree-sitter-0.20.8.tar.gz>, the C sources of
+the upstream library; the library is built from its F<tree-sitter/src/lib.c>
+with the headers in F<tree-sitter/include>. The header
+C<tree_sitter/parser.h> is the canonical entry point that grammar
+F<parser.c> files include.
+
+A system C<libtree-sitter> is used instead when C<pkg-config> reports a
+version of the 0.20.x series and C<tree_sitter/parser.h> is on its include
+path.
 
 =head1 WHY
 
