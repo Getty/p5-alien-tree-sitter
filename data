@@ -1,0 +1,18 @@
+---
+class: standard
+completed: 2026-12-24T17:58:08Z
+created: 2026-08-31T04:28:25Z
+id: 1
+priority: low
+started: 2026-12-24T17:37:17Z
+status: done
+tags:
+- alien
+- pkgconfig
+title: 'Optional: PkgConfig::CommandLine im sys{}-Block ergaenzen'
+updated: 2026-12-24T17:58:08Z
+---
+
+Der sys{}-Block im alienfile ist aktuell leer. Der PkgConfig-Probe erkennt eine System-libtree-sitter (>=0.20) und ueberspringt dann den share{}-Build; das share-Verhalten braucht keinen sys{}-Inhalt. Fuer sauberere PkgConfig-Integration auf Hosts mit installiertem libtree-sitter-dev koennte plugin PkgConfig::CommandLine im sys{}-Block ergaenzt werden. Rein optional, kein Blocker. Bei Umsetzung: Probe-Pfad (System-Lib vorhanden) testen, dass cflags/libs/version weiterhin die Contract-Assertions aus t/01_basic.t erfuellen.
+
+Nothing to build: plugin PkgConfig already supplies probe and system gather, and the empty sys block is gone. Verified with a system install against a fake .pc pointing at a fresh share build: ALIEN_INSTALL_TYPE=system, alien.json carries cflags/libs/version, t/01_basic.t green. PkgConfig::CommandLine would be redundant.
