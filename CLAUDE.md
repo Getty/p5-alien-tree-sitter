@@ -2,7 +2,7 @@
 
 Guidance for Claude Code in this repository. `Alien::Tree::Sitter` is an `Alien::Base`
 wrapper that vendors tree-sitter **0.20.8** and hands a static `libtree-sitter.a` plus
-headers to Text::Treesitter consumers via `cflags`/`libs`/`version`.
+headers to XS code and grammar builds via `cflags`/`libs`/`version`.
 
 ## Delegation
 
@@ -18,7 +18,7 @@ definition and this dist's hazards are in `.claude/rules/alien-tree-sitter-rules
 
 The agents carry their knowledge via `skills:` (see `.claude/agents/`); the main
 agent delegates rather than loading them. The tree-sitter specifics — why 0.20.8, the
-`runtime_prop`-in-`gather_share` hook, share-vs-system, the consumer contract — live in
+`.pc` the share build writes, the staging hook, share-vs-system, the consumer contract — live in
 skill `alien-tree-sitter-core` under `.claude/skills/`; the rest of the skills there are
 installed by skilletor from `.claude/skilletor.json` and maintained in their source repos.
 

@@ -2,7 +2,7 @@
 
   - Initial release
   - Provide the tree-sitter C library for Perl modules, compatible with
-    grammars that target the 0.20.x ABI (e.g. tree-sitter-bash 0.20.5)
+    grammars that target 0.20.x (e.g. tree-sitter-bash 0.20.5)
   - Use a system libtree-sitter of the 0.20.x series that ships
     tree_sitter/parser.h
   - Otherwise build the static libtree-sitter.a from the bundled tree-sitter

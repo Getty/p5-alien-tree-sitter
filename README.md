@@ -18,12 +18,8 @@ my $ver = Alien::Tree::Sitter->version;   # 0.20.8
 
 ## Description
 
-This Alien-style distribution vendors the tree-sitter C library so that
-consumers like [`Text::Treesitter`](https://metacpan.org/pod/Text::Treesitter)
-and its grammar plugins
-([`Text::Treesitter::Bash`](https://metacpan.org/pod/Text::Treesitter::Bash),
-[`Text::Treesitter::Perl`](https://metacpan.org/pod/Text::Treesitter::Perl),
-...) can compile grammars against a known ABI.
+This Alien-style distribution vendors the tree-sitter C library so that Perl
+modules can compile grammars against known headers.
 
 It first checks whether a system `libtree-sitter` of the 0.20.x series, with
 its header `tree_sitter/parser.h`, is available via `pkg-config`. If not, it builds tree-sitter from a bundled source tarball
@@ -34,12 +30,13 @@ install.
 
 0.20.8 is the last release of the 0.20.x series, which still ships
 `tree_sitter/parser.h` (the canonical header that upstream grammar
-`parser.c` files `#include`). The 0.22 series removed `parser.h` and
-unified everything into `tree_sitter/api.h`, breaking ABI compatibility
-with grammars that target 0.20.x — and those grammars still ship on CPAN
-(the most prominent example being `tree-sitter-bash 0.20.5`). Vendoring
-0.20.8 keeps consumers like `Text::Treesitter::Bash` buildable regardless
-of what the host distro provides.
+`parser.c` files `#include`). From 0.21.0 on `parser.h` is no longer installed,
+and grammars written for 0.20.x still ship on CPAN (the most prominent example
+being `tree-sitter-bash 0.20.5`). Vendoring 0.20.8 gives a grammar build the
+headers of the series its `parser.c` is written for, whatever the host distro ships.
+`Text::Treesitter::Bash` takes these headers only: the library it runs on comes
+with [`Text::Treesitter`](https://metacpan.org/pod/Text::Treesitter), which asks
+`pkg-config` for a system `libtree-sitter`.
 
 ## Installation
 
@@ -54,7 +51,8 @@ tarball using the single-translation-unit `src/lib.c`.
 ### Build dependencies (share install)
 
 - C compiler (gcc / clang)
-- `pkg-config` (system-library probe only)
+- `pkg-config` or `pkgconf` (system-library probe, and reading the flags of the
+  share build)
 - `ar` (static-archive creation)
 
 ## Methods
@@ -71,7 +69,9 @@ linking against the vendored library.
 
 ### `libs_static`
 
-Absolute path to the static archive `libtree-sitter.a`.
+Linker flags for static linking, as [Alien::Base](https://metacpan.org/pod/Alien::Base)
+defines it. The share build installs only the static archive, so these name the
+same library as `libs`.
 
 ### `version`
 
@@ -79,10 +79,8 @@ Vendored tree-sitter version (currently `0.20.8`).
 
 ## Used by
 
-- [`Text::Treesitter`](https://metacpan.org/pod/Text::Treesitter) — XS
-  bindings to tree-sitter (statically links this archive).
-- [`Text::Treesitter::Bash`](https://metacpan.org/pod/Text::Treesitter::Bash) —
-  bash grammar, compiled against the vendored 0.20.8 ABI.
+- [`Text::Treesitter::Bash`](https://metacpan.org/pod/Text::Treesitter::Bash)
+  compiles its bash grammar against the headers named by `cflags`.
 
 ## See also
 

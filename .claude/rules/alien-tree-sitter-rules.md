@@ -26,13 +26,17 @@ and `Changes` bullets are not.
 
 ## Hazards — mechanism and background: skill `alien-tree-sitter-core`
 
-- **The vendored tarball is upstream-verbatim and pinned to 0.20.8 for ABI reasons.** 0.20.x
-  still ships `tree_sitter/parser.h`; 0.22 removed it and breaks CPAN grammars that target
-  0.20.x. A version bump is a maintainer decision with a downstream-grammar audit, never a
-  routine update — and the tarball itself is never repacked or patched.
-- **`runtime_prop` must be set in `before_hook(gather_share)`**, before Core::Gather's prefix
-  rewrite and `alien.json` write. Move it and the consumer's `cflags`/`libs` come back empty
-  — the methods effectively disappear with no error at build time.
+- **The vendored tarball carries the C library of upstream v0.20.8 and is pinned to it for
+  its headers.** 0.20.x still installs `tree_sitter/parser.h`; 0.21 and later do not, which
+  breaks CPAN grammars that target 0.20.x. A version bump is a maintainer decision with a
+  downstream-grammar audit, never a routine update. `lib/src`, `lib/include` and LICENSE are
+  byte-identical to the tag; the archive is packed by this repo and adds a `VERSION` file.
+  Never patch the sources in it.
+- **The consumer flags come from the `tree-sitter.pc` the share build writes.** The PkgConfig
+  plugin's `gather_share` hook reads it into `runtime_prop` and overwrites values set there by
+  hand: change the `.pc`, not the property. The `.pc` is written into the stage during `build`,
+  since that directory must exist before the hook starts; the `before_hook(gather_share)` only
+  stages library, headers and LICENSE.
 - **`t/01_basic.t` asserts the consumer contract** — assert the actual flags and header
   paths, not a decoded proxy.
 - **An untracked file does not exist as far as dzil is concerned.** `Git::GatherDir` skips

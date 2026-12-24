@@ -1,6 +1,7 @@
 #!/usr/bin/env perl
 use Test2::V0;
 use Alien::Build;
+use Capture::Tiny qw( capture_merged );
 use File::Temp qw( tempdir );
 use Path::Tiny qw( path );
 
@@ -15,6 +16,7 @@ delete local $ENV{PKG_CONFIG_PATH};
 
 # A fake system install: the .pc of the given version and, unless told
 # otherwise, the header tree_sitter/parser.h on its include path.
+my $probe_log;
 my $probe_type = sub {
   my ( $version, %args ) = @_;
   my $dir = path( tempdir( CLEANUP => 1 ) );
@@ -36,16 +38,23 @@ Cflags: -I\${includedir}
 PC
   local $ENV{PKG_CONFIG_PATH} = "$dir";
   local $ENV{PKG_CONFIG_LIBDIR} = "$dir";
-  my $build = Alien::Build->load('alienfile');
-  $build->load_requires('configure');
-  $build->load_requires('any');
-  return $build->probe;
+  # The probe logs, and a rejected library may print a compiler error:
+  # keep both out of the test output.
+  my $type;
+  $probe_log = capture_merged {
+    my $build = Alien::Build->load('alienfile');
+    $build->load_requires('configure');
+    $build->load_requires('any');
+    $type = $build->probe;
+  };
+  return $type;
 };
 
 is( $probe_type->('0.20.7'), 'system', 'system 0.20.7 is accepted' );
 is( $probe_type->('0.20.8'), 'system', 'system 0.20.8 is accepted' );
 is( $probe_type->('0.20.8', no_parser_h => 1), 'share',
   'system 0.20.8 without tree_sitter/parser.h falls back to share' );
+like( $probe_log, qr/parser\.h/, 'and it is the missing header that rejects it' );
 is( $probe_type->('0.6.3'),  'share',  'system 0.6.3 is too old, falls back to share' );
 is( $probe_type->('0.21.0'), 'share',  'system 0.21.0 is too new, falls back to share' );
 is( $probe_type->('0.22.6'), 'share',  'system 0.22.6 is too new, falls back to share' );

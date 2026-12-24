@@ -40,6 +40,9 @@ if ( $install_type eq 'share' ) {
   like( $cflags, qr/(?:^|\s)-I\S/, 'share cflags carries an -I include path' );
   is( $version, '0.20.8', 'vendored version is 0.20.8' );
 
+  like( slurp( File::Spec->catfile( Alien::Tree::Sitter->dist_dir, 'LICENSE' ) ),
+    qr/The MIT License/, 'the upstream license is installed beside the library' );
+
   # The shipped tree-sitter.pc describes the installed library: its prefix is
   # the final install location recorded in alien.json, as with `make install`.
   my $dist_dir = Alien::Tree::Sitter->dist_dir;

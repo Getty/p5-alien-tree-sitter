@@ -88,21 +88,16 @@ share {
   plugin 'Fetch::Local';
   plugin 'Extract' => 'tar.gz';
 
-  # Populate runtime_prop before Gather writes _alien/alien.json so
-  # Alien::Base can read it back at install time. We hook gather_share
-  # early (before Alien::Build::Plugin::Core::Gather's prefix rewrite
-  # runs and before the alien.json file is dropped).
+  # Stage include/, src/, lib/ and the upstream LICENSE by hand: the build has
+  # no install step of its own. A before_hook, so that the files are in place
+  # when the PkgConfig plugin's gather_share hook reads the tree-sitter.pc of
+  # the build (see below), which is where cflags, libs and version come from.
   meta->before_hook(
     gather_share => sub {
       my ($build) = @_;
       my $stage   = $build->install_prop->{stage};
       my $extract = $build->install_prop->{extract};
-      my $prefix  = $build->install_prop->{prefix};
 
-      # Copy include/, src/ and lib/ into the staged install prefix.
-      # Alien::Build's gather [] DSL only adds commands to the gather_share
-      # hook (which here doesn't run a real build system that populates
-      # stage by itself), so we mirror by hand.
       for my $rel (qw( include src )) {
         my $src = path("$extract/$rel");
         my $dst = path("$stage/$rel");
@@ -117,22 +112,14 @@ share {
         _mirror($srclib, $dst);
       }
 
-      # Use the staged prefix for cflags/libs so Gather's install→runtime
-      # prefix rewrite (line 91-95 of Core/Gather.pm) actually applies.
-      $build->runtime_prop->{cflags}        = "-I$prefix/include";
-      $build->runtime_prop->{cflags_static} = "-I$prefix/include";
-      $build->runtime_prop->{libs}          = "-L$prefix/lib -ltree-sitter";
-      $build->runtime_prop->{libs_static}   = "$prefix/lib/libtree-sitter.a";
-      $build->runtime_prop->{version}       = '0.20.8';
+      path("$extract/LICENSE")->copy("$stage/LICENSE");
     }
   );
 
   # The tree-sitter library is built from a single translation unit:
   # src/lib.c of the tarball, which #include-s every other .c in src/.
-  # We compile it directly into a static archive libtree-sitter.a so it
-  # can be linked straight into Text::Treesitter's XS .so. Grammar .so
-  # files (e.g. tree-sitter-bash.so) dlopen these symbols at runtime
-  # from the already-loaded Text::Treesitter .so.
+  # We compile it into a static archive libtree-sitter.a, with -fPIC so that
+  # a consumer can link it into a shared object.
   build [
     "$Config{cc} -O2 -fPIC -std=c99 "
       . '-I%{.install.extract}/include '

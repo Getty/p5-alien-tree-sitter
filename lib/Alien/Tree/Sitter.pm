@@ -24,9 +24,8 @@ Alien::Tree::Sitter - locate or build a vendored tree-sitter C library
 
 This distribution vendors the upstream L<tree-sitter|https://tree-sitter.github.io/tree-sitter/>
 C library (currently v0.20.8) and provides it to other Perl modules that
-need to compile or link against it. The most common consumer is
-L<Text::Treesitter> and its language-grammar plugins
-(L<Text::Treesitter::Bash>, L<Text::Treesitter::Perl>, ...).
+need to compile or link against it. L<Text::Treesitter::Bash> compiles its
+grammar against the headers named by L</cflags>.
 
 The vendored source is F<share/tree-sitter-0.20.8.tar.gz>, the C sources of
 the upstream library; the library is built from its F<tree-sitter/src/lib.c>
@@ -41,10 +40,12 @@ path.
 =head1 WHY
 
 Debian and most Linux distros ship tree-sitter as C<libtree-sitter-dev>.
-The header layout changes between major versions (the 0.22 series removed
-C<parser.h> and unified everything into C<api.h>), so a grammar compiled
-against 0.20.x often fails to link against the 0.22.x system library, and
-vice versa. Vendoring eliminates that drift.
+The header layout changes between releases: from 0.21.0 on C<parser.h> is no
+longer installed, and grammar sources written for 0.20.x include it. Vendoring
+gives a grammar build the headers of the 0.20 series whatever the distribution ships.
+It does not provide the library of other modules: L<Text::Treesitter> asks
+C<pkg-config> for a system C<libtree-sitter>, and L<Text::Treesitter::Bash>
+takes only the headers from this distribution.
 
 =head1 METHODS
 
@@ -56,9 +57,13 @@ for compiling a tree-sitter grammar against the vendored library.
 =head2 libs
 
 Returns a string of linker flags (e.g. C<-L/path/to/lib -ltree-sitter>)
-suitable for linking an executable against the vendored library. In most
-setups the static archive is sufficient; the grammar .so typically picks
-up the symbols from L<Text::Treesitter>'s own XS module at runtime.
+suitable for linking against the library.
+
+=head2 libs_static
+
+Returns the linker flags for static linking, as L<Alien::Base> defines it.
+The share build installs only the static archive F<libtree-sitter.a>, so
+these name the same library as L</libs>.
 
 =head2 version
 
@@ -66,7 +71,7 @@ Returns the vendored tree-sitter version (currently C<0.20.8>).
 
 =head1 SEE ALSO
 
-L<Text::Treesitter>, L<Text::Treesitter::Bash>,
+L<Text::Treesitter::Bash>,
 L<https://tree-sitter.github.io/tree-sitter/>.
 
 =cut

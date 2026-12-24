@@ -40,7 +40,8 @@ code goes back to the worker as a note on its card, not as your own fix. **Never
 2. **`$VERSION`** — `lib/Alien/Tree/Sitter.pm` carries one (dzil supplies it via the
    bundle; confirm it is not hand-broken).
 3. **`share/tree-sitter-0.20.8.tar.gz`** present and tracked; the `0.20.8` string agrees
-   across the tarball name, the alienfile `start_url` and `runtime_prop->{version}`.
+   across the tarball name, the alienfile `start_url` and the `Version:` of the `.pc` the
+   share build writes.
 4. **`dist.ini`** — `[@Author::GETTY]` with `alien_build = 1`, `copyright_year`, author
    and license intact.
 5. **`Changes`** — the `{{$NEXT}}` section has real bullets covering user-visible changes
