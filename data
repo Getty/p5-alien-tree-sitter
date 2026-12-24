@@ -1,0 +1,24 @@
+---
+class: standard
+completed: 2026-12-24T18:24:16Z
+created: 2026-12-24T17:58:35Z
+id: 5
+priority: high
+started: 2026-12-24T18:06:05Z
+status: done
+title: 'README, POD, alienfile comment: what consumers really do'
+updated: 2026-12-24T18:24:16Z
+---
+
+Before the first release:
+
+- README.md, lib/Alien/Tree/Sitter.pm and the comment at the end of the alienfile say Text::Treesitter links this archive. Its Build.PL (0.13) asks pkg-config for a system tree-sitter and does not know this Alien.
+- Text::Treesitter::Perl, named in README and POD, is not on CPAN.
+- README and skill promise libs_static as the path of the .a; it returns linker flags, as Alien::Base documents and other Aliens do. Describe the flags and drop the assignments in the alienfile that have no effect.
+- Skill, rules and the worker agent call the tarball "upstream-verbatim, never repacked, no added files". Compared file by file with the tag v0.20.8: lib/src, lib/include and LICENSE are identical, but it is repacked and has an own VERSION file.
+- Install the upstream LICENSE (MIT) into the share directory.
+- t/02_probe.t prints a compiler error into the test output.
+
+Uncommitted: docs no longer claim Text::Treesitter/Perl; libs_static described as flags, ineffective runtime_prop lines removed (alien.json identical to HEAD); LICENSE installed into the share dir; 02_probe quiet. Skill updated. NOT changed (agent configuration, text in the report): .claude/rules/alien-tree-sitter-rules.md and .claude/agents/alien-tree-sitter-worker.md still say upstream-verbatim.
+
+Uncommitted: README and POD no longer promise that Text::Treesitter::Bash builds regardless of the host (Text::Treesitter needs a system libtree-sitter; only the headers come from here); parser.h is gone from 0.21 on (README, POD, skill). Modifications to CLAUDE.md, rules and agent files in the tree are not mine.
