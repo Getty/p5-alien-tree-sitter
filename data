@@ -1,0 +1,15 @@
+---
+class: standard
+completed: 2026-12-25T02:39:20Z
+created: 2026-12-24T20:02:52Z
+id: 6
+priority: low
+started: 2026-12-25T02:37:28Z
+status: done
+title: 'cpanfile: URI for a checkout build'
+updated: 2026-12-25T02:39:20Z
+---
+
+Alien::Build adds URI to MYMETA, but `cpanm --installdeps .` in a checkout reads the cpanfile and leaves it out: on a system without URI the build of the checkout fails. The release is fine. Declare it where the other build prerequisites are, or say so in the developer steps of the README.
+
+cpanfile in the worktree of branch nacht-2026-12-24, uncommitted: on build requires URI (added by Fetch::Local in the share phase, no minimum). dzil build: META build requires carries URI; cpanm --installdeps --showdeps . lists it. No Changes entry.
