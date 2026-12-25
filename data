@@ -1,0 +1,26 @@
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":1,"ts":"2026-08-31T04:28:25Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":2,"ts":"2026-10-06T19:41:00Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":3,"ts":"2026-10-06T19:41:05Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":4,"ts":"2026-10-06T19:41:09Z"}
+{"action":"move","agent":"fleet-ts","detail":"in-progress","task_id":1,"ts":"2026-12-24T17:37:17Z"}
+{"action":"move","agent":"fleet-ts","detail":"in-progress","task_id":2,"ts":"2026-12-24T17:37:23Z"}
+{"action":"move","agent":"fleet-ts","detail":"in-progress","task_id":3,"ts":"2026-12-24T17:37:28Z"}
+{"action":"move","agent":"fleet-ts","detail":"in-progress","task_id":4,"ts":"2026-12-24T17:37:34Z"}
+{"action":"handoff","agent":"fleet-ts","detail":"review","task_id":1,"ts":"2026-12-24T17:46:46Z"}
+{"action":"handoff","agent":"fleet-ts","detail":"review","task_id":2,"ts":"2026-12-24T17:46:53Z"}
+{"action":"handoff","agent":"fleet-ts","detail":"review","task_id":3,"ts":"2026-12-24T17:46:59Z"}
+{"action":"handoff","agent":"fleet-ts","detail":"review","task_id":4,"ts":"2026-12-24T17:47:05Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":1,"ts":"2026-12-24T17:58:08Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":2,"ts":"2026-12-24T17:58:15Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":3,"ts":"2026-12-24T17:58:23Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":4,"ts":"2026-12-24T17:58:29Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":5,"ts":"2026-12-24T17:58:35Z"}
+{"action":"move","agent":"fleet-ts","detail":"in-progress","task_id":5,"ts":"2026-12-24T18:06:05Z"}
+{"action":"handoff","agent":"fleet-ts","detail":"review","task_id":5,"ts":"2026-12-24T18:08:51Z"}
+{"action":"move","agent":"fleet-ts","detail":"in-progress","task_id":5,"ts":"2026-12-24T18:20:30Z"}
+{"action":"handoff","agent":"fleet-ts","detail":"review","task_id":5,"ts":"2026-12-24T18:21:26Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":5,"ts":"2026-12-24T18:24:16Z"}
+{"action":"create","agent":"Torsten Raudssus","detail":"backlog","task_id":6,"ts":"2026-12-24T20:02:52Z"}
+{"action":"move","agent":"fleet-treesitter-k6","detail":"in-progress","task_id":6,"ts":"2026-12-25T02:37:28Z"}
+{"action":"handoff","agent":"fleet-treesitter-k6","detail":"review","task_id":6,"ts":"2026-12-25T02:37:34Z"}
+{"action":"move","agent":"Torsten Raudssus","detail":"done","task_id":6,"ts":"2026-12-25T02:39:20Z"}
